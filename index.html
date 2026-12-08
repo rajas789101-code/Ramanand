@@ -3193,7 +3193,7 @@
   <script>
   /* Gmail OTP login → Apps Script (same Web App URL as registration) */
   (function () {
-    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDSvoXUm9wtJzmBL2YLY8P5T2ENjo899KB4qw794etuf5UZEc8CZoxNadkGcL4-2vrww/exec';
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3d6yhez9LIfl4IdFPzV1MsnP9tHqJitXNaW0XzKFd_FtoU1M1ppNBzjvtNuyMbp91/exec';
     var $ = function (id) { return document.getElementById(id); };
     var modal = $('loginModal'), s1 = $('lmStep1'), s2 = $('lmStep2'), email = '', busy = false, lastFocus = null, timer = null;
 
@@ -3341,7 +3341,7 @@
   /* Registration form: every "Register" link opens it; entries go to Google Sheet through Apps Script. */
   (function () {
     // PASTE YOUR APPS SCRIPT WEB APP URL BETWEEN THE QUOTES (it ends with /exec)
-    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDSvoXUm9wtJzmBL2YLY8P5T2ENjo899KB4qw794etuf5UZEc8CZoxNadkGcL4-2vrww/exec';
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3d6yhez9LIfl4IdFPzV1MsnP9tHqJitXNaW0XzKFd_FtoU1M1ppNBzjvtNuyMbp91/exec';
 
     var modal = document.getElementById('regModal');
     if (!modal) return;
@@ -3350,20 +3350,18 @@
         closeBtn = document.getElementById('rmClose'), root = document.documentElement;
     var photos = [], pending = [], refId = '', lastFocus = null, busy = false, lastVoucher = null;
 
-    // Login is mandatory: no one can open or submit the registration form without logging in first.
+    // Login is optional. A logged-in user gets the email filled in automatically.
     function getUser() {
       try { var u = JSON.parse(sessionStorage.getItem('awd_user') || 'null'); return (u && u.email && u.token) ? u : null; }
       catch (e) { return null; }
-    }
-    function needLogin(trigger) {
-      try { sessionStorage.setItem('awd_after_login', 'register'); } catch (e) {}
-      if (window.awdOpenLogin) window.awdOpenLogin(trigger, true);
     }
 
     function open(trigger) {
       if (!modal.hidden) return;
       lastFocus = trigger || null;
       if (!done.hidden) { done.hidden = true; form.hidden = false; }
+      var u = getUser();
+      if (u) { form.elements.email.value = u.email; form.elements.email.readOnly = true; }
       modal.hidden = false; root.classList.add('rm-lock');
       closeBtn.focus({ preventScroll: true });
     }
@@ -3374,18 +3372,11 @@
     }
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href="#register"]');
-      if (a) { e.preventDefault(); if (!getUser()) { needLogin(a); return; } open(a); return; }
+      if (a) { e.preventDefault(); open(a); return; }
       if (e.target.closest && e.target.closest('[data-rm-close]')) close();
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
-    if (location.hash === '#register') { if (getUser()) open(); else needLogin(); }
-    // just logged in from a "Register" click -> continue straight to the form
-    try {
-      if (sessionStorage.getItem('awd_after_login') === 'register') {
-        sessionStorage.removeItem('awd_after_login');
-        if (getUser()) open();
-      }
-    } catch (e) {}
+    if (location.hash === '#register') open();
 
     // shrink each photo before upload so it works on slow mobile data
     function shrink(file) {
@@ -3495,7 +3486,6 @@
       e.preventDefault();
       if (busy) return;
       msg.textContent = '';
-      if (!getUser()) { close(); needLogin(); return; }   // login required before submitting
       if (!form.checkValidity()) {
         var bad = form.querySelector('input:invalid, textarea:invalid');
         bad.scrollIntoView({ block: 'center' }); bad.focus({ preventScroll: true }); form.reportValidity();
@@ -3512,13 +3502,14 @@
         data.id = refId; data.photos = photos.slice(0, 4);
         lastVoucher = JSON.parse(JSON.stringify(data));
         // sent as plain text so Apps Script accepts it from your website
+        data.token = (getUser() || {}).token;
         return fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) });
       }).then(function (r) { return r.json(); }).then(function (r) {
         if (!r.ok) throw new Error(r.error);
         document.getElementById('rfRef').textContent = r.id;
         document.getElementById('rfMail').textContent = r.mailed === false
           ? 'We could not email your voucher. Please download it below; our team will also contact you.'
-          : '📧 Confirmation email with your voucher PDF is being sent to ' + (lastVoucher ? lastVoucher.email : 'your email') + ' (check Spam too).';
+          : '📧 Confirmation email with your voucher PDF has been sent to ' + (lastVoucher ? lastVoucher.email : 'your email') + ' (check Spam too).';
         form.reset(); photos = []; pending = []; refId = '';
         form.querySelectorAll('.rf-photos img').forEach(function (im) { im.hidden = true; });
         form.hidden = true; done.hidden = false;
