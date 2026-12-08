@@ -1697,8 +1697,63 @@
     }
 
     /* ============================================================
-       REGISTRATION MODAL  (Google Form shown on-site)
+       REGISTRATION MODAL  (own form, saves to Google Sheet)
     ============================================================ */
+    .rm-body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .rf { padding: 18px; display: grid; gap: 16px; color: var(--dark); }
+    .rf fieldset { border: 0; margin: 0; padding: 16px; background: #fff; border-radius: 8px; display: grid; gap: 12px; min-width: 0; }
+    .rf legend { float: left; width: 100%; padding: 0; font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 1.5px; color: var(--green); }
+    .rf legend + * { clear: both; }
+    .rf-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .rf label { display: grid; gap: 5px; font-size: 0.85rem; font-weight: 600; align-content: start; }
+    .rf b { color: var(--red); }
+    .rf small { font-weight: 400; font-size: 0.78rem; color: #666; }
+    .rf input:not([type=radio]):not([type=checkbox]):not([type=file]), .rf textarea {
+      width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; font-weight: 400; padding: 10px 12px;
+      border: 1.5px solid #cfc8b8; border-radius: 5px; background: #fff; color: var(--dark); }
+    .rf textarea { resize: vertical; }
+    .rf-radios { display: flex; flex-wrap: wrap; gap: 10px; }
+    .rf-radios label { display: flex; align-items: center; gap: 7px; padding: 9px 16px; border: 1.5px solid #cfc8b8; border-radius: 5px; cursor: pointer; }
+    .rf-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .rf-photos label { border: 2px dashed #cfc8b8; border-radius: 6px; padding: 10px; min-width: 0; }
+    .rf-photos input { width: 100%; font-size: 0.75rem; }
+    .rf-photos img { width: 100%; height: 100px; object-fit: cover; border-radius: 4px; }
+    .rf-photos img[hidden], .rf-hp { display: none; }
+    .rf .rf-consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+    .rf-msg { margin: 0; font-weight: 600; color: var(--red); }
+    .rf-msg:empty { display: none; }
+    .rf-submit { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; padding: 14px; border: 0; border-radius: 5px; background: var(--green); color: #fff; cursor: pointer; }
+    .rf-submit:disabled { opacity: 0.6; cursor: wait; }
+    .rf-done { padding: 48px 20px; text-align: center; }
+    .rf-done[hidden], .rf[hidden] { display: none; }
+
+    /* ── Gmail OTP login modal ── */
+    .lm { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .lm[hidden] { display: none; }
+    .lm-backdrop { position: absolute; inset: 0; background: rgba(10,10,10,0.74); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+    .lm-panel { position: relative; width: 100%; max-width: 400px; background: #fff; border-radius: 10px; border-top: 4px solid var(--yellow); box-shadow: 0 30px 80px rgba(0,0,0,0.5); overflow: hidden; }
+    .lm-head { background: var(--dark); color: #fff; padding: 16px 52px 14px 20px; }
+    .lm-head h2 { margin: 0; font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 2px; font-weight: 400; }
+    .lm-head h2 span { color: var(--yellow); }
+    .lm-head p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.75; }
+    .lm-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.12); color: #fff; font-size: 1rem; cursor: pointer; }
+    .lm-x:hover { background: rgba(255,255,255,0.25); }
+    .lm-body { padding: 20px; display: grid; gap: 14px; }
+    .lm-body label { display: grid; gap: 5px; font-size: 0.85rem; font-weight: 600; }
+    .lm-body input { font: inherit; padding: 11px 12px; border: 1.5px solid #cfc8b8; border-radius: 5px; background: #fff; }
+    .lm-body input:focus { outline: 0; border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,107,53,0.15); }
+    .lm-otp { text-align: center; letter-spacing: 12px; font-size: 1.6rem; font-weight: 700; }
+    .lm-btn { font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 2px; padding: 12px; border: 0; border-radius: 5px; background: var(--green); color: #fff; cursor: pointer; }
+    .lm-btn:disabled { opacity: 0.6; cursor: wait; }
+    .lm-msg { margin: 0; font-weight: 600; color: var(--red); font-size: 0.9rem; }
+    .lm-msg.ok { color: var(--green); }
+    .lm-msg:empty { display: none; }
+    .lm-note { margin: 0; font-size: 0.85rem; color: #555; }
+    .lm-link { background: none; border: 0; padding: 0; color: var(--green); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .lm-link:disabled { color: #999; text-decoration: none; cursor: default; }
+    .lm-row { display: flex; justify-content: space-between; font-size: 0.85rem; }
+    .rf-dl { margin-top: 18px; font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 2px; padding: 12px 22px; border: 0; border-radius: 5px; background: var(--green); color: #fff; cursor: pointer; }
+    .rf-dl:disabled { opacity: 0.6; cursor: wait; }
     html.rm-lock, html.rm-lock body { overflow: hidden; }
     .rm { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .rm[hidden] { display: none; }
@@ -1799,8 +1854,7 @@
       <span class="rb-badge">✦ Free Registration</span>
       <a class="rb-btn rb-btn-ghost" href="#catalog">📄 CATALOG</a>
       <a class="rb-btn"
-         href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header"
-         target="_blank" rel="noopener noreferrer">
+         href="#register">
         REGISTER NOW →
       </a>
       <button class="rb-close" id="closeBanner" aria-label="Close banner">✕</button>
@@ -1828,11 +1882,10 @@
     </ul>
 
     <div class="nav-actions">
-      <a class="nav-login" id="navLogin" href="ads-walla-deewar.html">Login</a>
+      <a class="nav-login" id="navLogin" href="#login">Login</a>
       <span class="user-chip" id="userChip">Hi, <b id="userName"></b><button class="uc-out" id="logoutBtn" type="button">Logout</button></span>
       <a class="nav-register"
-         href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header"
-         target="_blank" rel="noopener noreferrer">
+         href="#register">
         Register Free
       </a>
     </div>
@@ -1856,10 +1909,9 @@
       <li><a href="#faq" onclick="closeMobileNav()">FAQ</a></li>
     </ul>
     <div class="mobile-nav-actions">
-      <a class="mob-login" id="mobLogin" href="ads-walla-deewar.html">Login</a>
+      <a class="mob-login" id="mobLogin" href="#login">Login</a>
       <a class="mob-reg"
-         href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header"
-         target="_blank" rel="noopener noreferrer">
+         href="#register">
         Register Free
       </a>
     </div>
@@ -1943,8 +1995,7 @@
         </p>
         <div class="hero-btns">
           <a class="hbtn-primary"
-             href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header"
-             target="_blank" rel="noopener noreferrer">
+             href="#register">
             🧱 List Your Wall
           </a>
           <a class="hbtn-secondary" href="#listings">Find a Wall</a>
@@ -2106,7 +2157,7 @@
           <li><span class="mc-check">✓</span><div><b>Hassle-free</b>We handle painting, removal and coordination.</div></li>
         </ul>
         <div class="mc-actions">
-          <a class="btn-green" href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header" target="_blank" rel="noopener noreferrer">Register My Wall →</a>
+          <a class="btn-green" href="#register">Register My Wall →</a>
           <a class="mc-call" href="tel:9065919011">📞 9065919011</a>
         </div>
       </aside>
@@ -2127,7 +2178,7 @@
         <div class="step-num">01</div>
         <div class="step-icon">🧱</div>
         <div class="step-title">Register Your Wall</div>
-        <p class="step-txt">Sign up for free and fill out the Google Form with your wall photos, dimensions, and location. Takes just 5 minutes.</p>
+        <p class="step-txt">Sign up for free and fill out the registration form with your wall photos, dimensions, and location. Takes just 5 minutes.</p>
       </div>
       <div class="step reveal" style="transition-delay:.1s">
         <div class="step-num">02</div>
@@ -2160,8 +2211,7 @@
       <div class="panel-title">OWN A WALL?<br>OWN AN INCOME.</div>
       <p class="panel-body">Turn your boundary wall, shop wall, or home exterior into a monthly income stream. Brands are searching for walls like yours right now in Bihar.</p>
       <a class="btn-green"
-         href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header"
-         target="_blank" rel="noopener noreferrer">
+         href="#register">
         Register My Wall →
       </a>
     </div>
@@ -2494,8 +2544,7 @@
     <p class="cta-p reveal">Join 500+ wall owners already earning ₹400–₹700 every month. Registration is free and takes under 5 minutes.</p>
     <div class="cta-btns reveal">
       <a class="cta-btn-dk"
-         href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header"
-         target="_blank" rel="noopener noreferrer">
+         href="#register">
         🧱 Register My Wall Free
       </a>
       <a class="cta-btn-ol" href="tel:9065919011">📞 Call Us: 9065919011</a>
@@ -2522,7 +2571,7 @@
       <div>
         <div class="f-col-title">For Wall Owners</div>
         <div class="f-links">
-          <a href="https://docs.google.com/forms/d/e/1FAIpQLSelAFOImsBTj3tbZ_VYz4GgJWmjeLHL8VVnqPZt4TfHw41nQw/viewform?usp=header" target="_blank" rel="noopener noreferrer">Register Your Wall</a>
+          <a href="#register">Register Your Wall</a>
           <a href="#how-it-works">How It Works</a>
           <a href="#listings">Wall Requirements</a>
           <a href="#contact">Owner Support</a>
@@ -2554,7 +2603,7 @@
 
     <div class="footer-bottom">
       <span>© <span id="yr">2026</span> Ads Walla Deewar. All rights reserved.</span>
-      <span class="f-made">Made in Bihar 🙏</span>
+      <span class="f-made">Made for India, crafted in Bangalore 🙏</span>
     </div>
   </footer>
 
@@ -3114,7 +3163,114 @@
   </script>
 
   <!-- ============================================================
-       REGISTRATION MODAL — Google Form embedded on the site
+       GMAIL OTP LOGIN — OTP mailed by Apps Script, users saved in Google Sheet
+  ============================================================ -->
+  <div class="lm" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="lmTitle" hidden>
+    <div class="lm-backdrop" data-lm-close></div>
+    <div class="lm-panel">
+      <div class="lm-head">
+        <h2 id="lmTitle">Login <span>with Email OTP</span></h2>
+        <p>No password needed</p>
+        <button type="button" class="lm-x" data-lm-close aria-label="Close login">✕</button>
+      </div>
+      <form class="lm-body" id="lmStep1" novalidate>
+        <p class="lm-note" id="lmNeed" hidden>🔒 Login is required to register your wall. Your registration form opens automatically after login.</p>
+        <label>Your Gmail / Email<input id="lmEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" required></label>
+        <p class="lm-msg" id="lmMsg1" role="alert"></p>
+        <button class="lm-btn" id="lmSend" type="submit">Send OTP</button>
+      </form>
+      <form class="lm-body" id="lmStep2" novalidate hidden>
+        <p class="lm-note">We sent a 6-digit OTP to <b id="lmTo"></b>. Check Inbox / Spam.</p>
+        <label id="lmNameWrap" hidden>Your name<input id="lmName" maxlength="60" autocomplete="name" placeholder="Ramesh Kumar"></label>
+        <label>Enter OTP<input class="lm-otp" id="lmOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label>
+        <p class="lm-msg" id="lmMsg2" role="alert"></p>
+        <button class="lm-btn" id="lmVerify" type="submit">Verify &amp; Login</button>
+        <div class="lm-row"><button type="button" class="lm-link" id="lmBack">← Change email</button><button type="button" class="lm-link" id="lmResend">Resend OTP</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  /* Gmail OTP login → Apps Script (same Web App URL as registration) */
+  (function () {
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDSvoXUm9wtJzmBL2YLY8P5T2ENjo899KB4qw794etuf5UZEc8CZoxNadkGcL4-2vrww/exec';
+    var $ = function (id) { return document.getElementById(id); };
+    var modal = $('loginModal'), s1 = $('lmStep1'), s2 = $('lmStep2'), email = '', busy = false, lastFocus = null, timer = null;
+
+    function api(payload) {
+      return fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })   // plain text body: no CORS preflight
+        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error(r.error || 'Something went wrong.'); return r; });
+    }
+    function say(el, t, ok) { el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
+    function open(trigger, needNote) {
+      lastFocus = trigger || null; modal.hidden = false; document.documentElement.classList.add('rm-lock');
+      $('lmNeed').hidden = !needNote;
+      s1.hidden = false; s2.hidden = true; say($('lmMsg1'), ''); setTimeout(function () { $('lmEmail').focus(); }, 30);
+    }
+    window.awdOpenLogin = function (trigger, needNote) { open(trigger, needNote); };
+    function close() {
+      modal.hidden = true; document.documentElement.classList.remove('rm-lock'); clearInterval(timer);
+      try { sessionStorage.removeItem('awd_after_login'); } catch (e) {}
+      if (location.hash === '#login') history.replaceState(null, '', location.pathname + location.search);
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#login"]');
+      if (a) { e.preventDefault(); open(a); return; }
+      if (e.target.closest && e.target.closest('[data-lm-close]')) close();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+    if (location.hash === '#login') open();
+
+    function cooldown(sec) {
+      var b = $('lmResend'); clearInterval(timer); b.disabled = true;
+      (function tick() { b.textContent = sec > 0 ? 'Resend in ' + sec + 's' : 'Resend OTP'; if (sec-- <= 0) { b.disabled = false; clearInterval(timer); } })();
+      timer = setInterval(function () { b.textContent = sec > 0 ? 'Resend in ' + sec + 's' : 'Resend OTP'; if (sec-- <= 0) { b.disabled = false; clearInterval(timer); } }, 1000);
+    }
+    function send(isResend) {
+      if (busy) return; busy = true;
+      var msg = isResend ? $('lmMsg2') : $('lmMsg1'), btn = $('lmSend'); say(msg, ''); btn.disabled = true; btn.textContent = 'Sending…';
+      api({ action: 'sendOtp', email: email }).then(function (r) {
+        s1.hidden = true; s2.hidden = false; $('lmTo').textContent = email;
+        $('lmNameWrap').hidden = !r.isNew; $('lmOtp').value = ''; cooldown(30);
+        say($('lmMsg2'), isResend ? 'New OTP sent.' : '', true); setTimeout(function () { (r.isNew ? $('lmName') : $('lmOtp')).focus(); }, 30);
+      }).catch(function (err) { say(msg, err.message || 'Network problem. Please try again.'); })
+        .then(function () { busy = false; btn.disabled = false; btn.textContent = 'Send OTP'; });
+    }
+    s1.addEventListener('submit', function (e) {
+      e.preventDefault(); email = $('lmEmail').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say($('lmMsg1'), 'Please enter a valid email address.'); return; }
+      send(false);
+    });
+    $('lmResend').addEventListener('click', function () { send(true); });
+    $('lmBack').addEventListener('click', function () { s2.hidden = true; s1.hidden = false; clearInterval(timer); });
+    s2.addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var otp = $('lmOtp').value.trim(), name = $('lmName').value.trim(), btn = $('lmVerify');
+      if (!$('lmNameWrap').hidden && !name) { say($('lmMsg2'), 'Please enter your name.'); return; }
+      if (!/^\d{6}$/.test(otp)) { say($('lmMsg2'), 'Enter the 6-digit OTP.'); return; }
+      busy = true; btn.disabled = true; btn.textContent = 'Verifying…'; say($('lmMsg2'), '');
+      api({ action: 'verifyOtp', email: email, otp: otp, name: name }).then(function (r) {
+        try { sessionStorage.setItem('awd_user', JSON.stringify({ name: r.name, email: r.email, token: r.token })); } catch (x) {}
+        say($('lmMsg2'), '✓ Login successful', true);
+        setTimeout(function () { window.location.reload(); }, 600);
+      }).catch(function (err) { say($('lmMsg2'), err.message || 'Network problem. Please try again.'); btn.disabled = false; btn.textContent = 'Verify & Login'; })
+        .then(function () { busy = false; });
+    });
+
+    // logged-in user: prefill email in registration form
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var u = JSON.parse(sessionStorage.getItem('awd_user') || 'null'), f = $('regForm');
+        if (u && u.email && f && f.elements.email && !f.elements.email.value) f.elements.email.value = u.email;
+      } catch (x) {}
+    });
+  })();
+  </script>
+
+  <!-- ============================================================
+       REGISTRATION MODAL — own form, saved to Google Sheet
   ============================================================ -->
   <div class="rm" id="regModal" role="dialog" aria-modal="true" aria-labelledby="rmTitle" hidden>
     <div class="rm-backdrop" data-rm-close></div>
@@ -3130,104 +3286,247 @@
       <ul class="rm-trust">
         <li>✔ 100% free</li>
         <li>✔ Wall verified within 24 hours</li>
-        <li>🔒 Secure Google Form</li>
+        <li>📷 Keep 4 wall photos ready</li>
       </ul>
       <div class="rm-body">
-        <div class="rm-loader" id="rmLoader">
-          <div class="rm-spin" aria-hidden="true"></div>
-          <p>Loading registration form…</p>
-          <a id="rmSlow" href="#" target="_blank" rel="noopener noreferrer" hidden>Taking long? Open the form in a new tab ↗</a>
+        <form class="rf" id="regForm" novalidate>
+          <fieldset><legend>Wall size</legend>
+            <div class="rf-row">
+              <label><span>Length of wall (feet) <b>*</b></span><input name="length" type="number" min="1" step="0.1" inputmode="decimal" required></label>
+              <label><span>Width / height of wall (feet) <b>*</b></span><input name="width" type="number" min="1" step="0.1" inputmode="decimal" required></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Wall photos (4 angles)</legend>
+            <div class="rf-photos"><label><span>1. Front view <b>*</b></span><input type="file" accept="image/*" data-photo="0" required><img alt="1. Front view preview" hidden></label><label><span>2. Left angle <b>*</b></span><input type="file" accept="image/*" data-photo="1" required><img alt="2. Left angle preview" hidden></label><label><span>3. Right angle <b>*</b></span><input type="file" accept="image/*" data-photo="2" required><img alt="3. Right angle preview" hidden></label><label><span>4. Far / road view <b>*</b></span><input type="file" accept="image/*" data-photo="3" required><img alt="4. Far / road view preview" hidden></label></div>
+          </fieldset>
+          <fieldset><legend>Location</legend>
+            <div class="rf-radios" role="radiogroup" aria-label="Area type"><label><input type="radio" name="area" value="Rural" required> Rural</label><label><input type="radio" name="area" value="Urban" required> Urban</label><label><input type="radio" name="area" value="Kasba" required> Kasba (कस्बा)</label></div>
+            <label><span>Full address <b>*</b></span><textarea name="address" rows="3" maxlength="500" autocomplete="street-address" placeholder="Village / street, post, block, district, state, PIN code" required></textarea></label>
+            <label><span>Landmark</span><input name="landmark" maxlength="200" placeholder="Near school, temple, bus stand..."></label>
+          </fieldset>
+          <fieldset><legend>Owner details</legend>
+            <div class="rf-row">
+              <label><span>First name <b>*</b></span><input name="firstName" maxlength="60" autocomplete="given-name" required></label>
+              <label><span>Middle name</span><input name="middleName" maxlength="60" autocomplete="additional-name"></label>
+              <label><span>Last name <b>*</b></span><input name="lastName" maxlength="60" autocomplete="family-name" required></label>
+            </div>
+            <div class="rf-row">
+              <label><span>Mobile number <b>*</b></span><input name="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" required></label>
+              <label><span>Email <b>*</b></span><input name="email" type="email" maxlength="120" autocomplete="email" required></label>
+            </div>
+            <label><span>Aadhaar number (optional)</span><input name="aadhaar" inputmode="numeric" maxlength="14" pattern="[0-9]{4} ?[0-9]{4} ?[0-9]{4}" autocomplete="off"><small>12 digits. You can leave this blank.</small></label>
+          </fieldset>
+          <fieldset><legend>Your expected rent</legend>
+            <label><span>Amount per month (₹) <b>*</b></span><input name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 500" required><small>Per lead, for 1 month. Negotiable later.</small></label>
+          </fieldset>
+          <input class="rf-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="rf-consent"><input type="checkbox" name="consent" required><span>I own this wall or have permission to rent it, and I agree that Ads Walla Deewar may store these details and photos and contact me about advertising. <b>*</b></span></label>
+          <p class="rf-msg" id="rfMsg" role="alert"></p>
+          <button class="rf-submit" id="rfSubmit" type="submit">Submit registration</button>
+        </form>
+        <div class="rf-done" id="rfDone" hidden>
+          <h3>✅ Registration received</h3>
+          <p>Your reference ID is <strong id="rfRef"></strong>.<br>Our team will contact you after checking your wall.</p>
+          <p id="rfMail" style="margin-top:10px;font-weight:600"></p>
+          <button class="rf-dl" id="rfDownload" type="button">⬇ Download confirmation voucher (PDF)</button>
         </div>
-        <iframe id="rmFrame" title="Wall owner registration form" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       <footer class="rm-foot">
         <span>Need help? Call <a href="tel:+919065919011">90659 19011</a></span>
-        <a id="rmNewTab" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
       </footer>
     </div>
   </div>
 
   <script>
-  /* Registration modal: every "Register" button opens the Google Form inside the site.
-     The links keep their real href, so right-click / open-in-new-tab / no-JS still work. */
+  /* Registration form: every "Register" link opens it; entries go to Google Sheet through Apps Script. */
   (function () {
+    // PASTE YOUR APPS SCRIPT WEB APP URL BETWEEN THE QUOTES (it ends with /exec)
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzDSvoXUm9wtJzmBL2YLY8P5T2ENjo899KB4qw794etuf5UZEc8CZoxNadkGcL4-2vrww/exec';
+
     var modal = document.getElementById('regModal');
     if (!modal) return;
-    var frame = document.getElementById('rmFrame'),
-        loader = document.getElementById('rmLoader'),
-        slow = document.getElementById('rmSlow'),
-        newTab = document.getElementById('rmNewTab'),
-        closeBtn = document.getElementById('rmClose'),
-        root = document.documentElement;
-    var SEL = 'a[href*="docs.google.com/forms/d/e/"]';
-    var isOpen = false, pushed = false, lastFocus = null, slowTimer = null;
+    var form = document.getElementById('regForm'), msg = document.getElementById('rfMsg'),
+        btn = document.getElementById('rfSubmit'), done = document.getElementById('rfDone'),
+        closeBtn = document.getElementById('rmClose'), root = document.documentElement;
+    var photos = [], pending = [], refId = '', lastFocus = null, busy = false, lastVoucher = null;
 
-    function embedUrl(href) { return href.split('?')[0] + '?embedded=true'; }
-
-    function preload(href) {                      // load the form once, early (on hover / touch)
-      if (frame.getAttribute('src')) return;
-      frame.src = embedUrl(href);
-      newTab.href = href; slow.href = href;
+    // Login is mandatory: no one can open or submit the registration form without logging in first.
+    function getUser() {
+      try { var u = JSON.parse(sessionStorage.getItem('awd_user') || 'null'); return (u && u.email && u.token) ? u : null; }
+      catch (e) { return null; }
     }
-    frame.addEventListener('load', function () {
-      if (!frame.getAttribute('src')) return;
-      loader.classList.add('done'); frame.classList.add('ready');
-      clearTimeout(slowTimer); slow.hidden = true;
-    });
+    function needLogin(trigger) {
+      try { sessionStorage.setItem('awd_after_login', 'register'); } catch (e) {}
+      if (window.awdOpenLogin) window.awdOpenLogin(trigger, true);
+    }
 
-    function open(href, trigger) {
-      if (isOpen) return;
-      isOpen = true; lastFocus = trigger || document.activeElement;
-      preload(href);
+    function open(trigger) {
+      if (!modal.hidden) return;
+      lastFocus = trigger || null;
+      if (!done.hidden) { done.hidden = true; form.hidden = false; }
       modal.hidden = false; root.classList.add('rm-lock');
-      clearTimeout(slowTimer);
-      if (!frame.classList.contains('ready')) {
-        slow.hidden = true;
-        slowTimer = setTimeout(function () { slow.hidden = false; }, 9000);
-      }
-      try { history.pushState({ awdReg: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
-      setTimeout(function () { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }, 40);
+      closeBtn.focus({ preventScroll: true });
     }
-    function hide() {
-      if (!isOpen) return;
-      isOpen = false; modal.hidden = true; root.classList.remove('rm-lock');
-      clearTimeout(slowTimer);
-      if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    function close() {
+      modal.hidden = true; root.classList.remove('rm-lock');
+      if (location.hash === '#register') history.replaceState(null, '', location.pathname + location.search);
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
-    function close() {                            // closing also consumes the history entry we pushed
-      if (pushed && history.state && history.state.awdReg) { pushed = false; history.back(); }
-      else hide();
-    }
-
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest(SEL);
-      if (!a || modal.contains(a)) return;
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      open(a.href, a);
-    });
-    ['mouseover', 'touchstart'].forEach(function (ev) {
-      document.addEventListener(ev, function (e) {
-        var a = e.target.closest && e.target.closest(SEL);
-        if (a && !modal.contains(a)) preload(a.href);
-      }, { passive: true });
-    });
-
-    modal.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#register"]');
+      if (a) { e.preventDefault(); if (!getUser()) { needLogin(a); return; } open(a); return; }
       if (e.target.closest && e.target.closest('[data-rm-close]')) close();
     });
-    window.addEventListener('popstate', function () { pushed = false; hide(); });
-    document.addEventListener('keydown', function (e) {
-      if (!isOpen) return;
-      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (e.key !== 'Tab') return;
-      var f = Array.prototype.filter.call(modal.querySelectorAll('button, a[href], iframe'), function (el) {
-        return !el.hidden && el.offsetParent !== null;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+    if (location.hash === '#register') { if (getUser()) open(); else needLogin(); }
+    // just logged in from a "Register" click -> continue straight to the form
+    try {
+      if (sessionStorage.getItem('awd_after_login') === 'register') {
+        sessionStorage.removeItem('awd_after_login');
+        if (getUser()) open();
+      }
+    } catch (e) {}
+
+    // shrink each photo before upload so it works on slow mobile data
+    function shrink(file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          var x = c.getContext('2d');
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(); };
+        img.src = url;
       });
-      if (!f.length) return;
-      var first = f[0], lastEl = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
-      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+    }
+    form.addEventListener('change', function (e) {
+      var el = e.target, i = el.getAttribute('data-photo');
+      if (i === null) return;
+      var preview = el.parentNode.querySelector('img'), file = el.files[0];
+      photos[i] = ''; preview.hidden = true; msg.textContent = '';
+      if (!file) return;
+      pending[i] = shrink(file).then(function (data) {
+        if (el.files[0] !== file) return;
+        photos[i] = data.split(',')[1]; preview.src = data; preview.hidden = false;
+      }, function () {
+        el.value = ''; msg.textContent = 'That photo could not be read. Please choose a JPG or PNG image.';
+      });
+    });
+
+    // ── Confirmation voucher (PDF), built in the browser after a successful submit ──
+    function loadJsPdf() {
+      return new Promise(function (res, rej) {
+        if (window.jspdf) return res(window.jspdf.jsPDF);
+        var s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        s.onload = function () { res(window.jspdf.jsPDF); };
+        s.onerror = function () { rej(new Error('PDF tool could not load. Check internet and try again.')); };
+        document.head.appendChild(s);
+      });
+    }
+    function buildVoucher(JsPDF, d) {
+      var doc = new JsPDF({ unit: 'mm', format: 'a4' }), W = 210, M = 15, y;
+      var green = [30, 120, 60];
+      doc.setFillColor(green[0], green[1], green[2]); doc.rect(0, 0, W, 34, 'F');
+      doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+      doc.text('ADS WALLA DEEWAR', M, 15);
+      doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+      doc.text('Wall Registration - Confirmation Voucher', M, 23);
+      doc.setFontSize(9); doc.text('Call: 90659 19011  |  infoadswalladeewar@gmail.com', M, 29);
+
+      doc.setTextColor(0); y = 46;
+      doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('Reference ID', M, y);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(String(d.id), M, y + 8);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      var now = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      doc.text('Submitted on', W - M, y, { align: 'right' }); doc.setFont('helvetica', 'bold');
+      doc.text(now, W - M, y + 7, { align: 'right' });
+      doc.setDrawColor(200); doc.line(M, y + 13, W - M, y + 13); y += 22;
+
+      function section(t) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(green[0], green[1], green[2]);
+        doc.text(t.toUpperCase(), M, y); y += 6; doc.setTextColor(0);
+      }
+      function row(k, v) {
+        if (!v) return;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90); doc.text(k, M, y);
+        doc.setTextColor(0); doc.setFont('helvetica', 'bold');
+        var lines = doc.splitTextToSize(String(v), W - M - 70);
+        doc.text(lines, 62, y); y += 6 * lines.length;
+      }
+      var name = [d.firstName, d.middleName, d.lastName].filter(Boolean).join(' ');
+      section('Owner details');
+      row('Name', name); row('Mobile', d.mobile); row('Email', d.email);
+      if (d.aadhaar) row('Aadhaar', 'XXXX XXXX ' + d.aadhaar.replace(/\D/g, '').slice(-4));
+      y += 3; section('Wall details');
+      row('Wall size', d.length + ' ft x ' + d.width + ' ft  (' + (d.length * d.width).toFixed(1) + ' sq ft)');
+      row('Area type', d.area); row('Address', d.address); row('Landmark', d.landmark);
+      row('Expected rent', 'Rs. ' + d.amount + ' per month');
+      y += 3; section('Wall photos');
+      var pw = (W - 2 * M - 9) / 4, ph = pw * 0.75, labels = ['Front', 'Left', 'Right', 'Close-up'];
+      (d.photos || []).forEach(function (b64, i) {
+        var x = M + i * (pw + 3);
+        try { doc.addImage('data:image/jpeg;base64,' + b64, 'JPEG', x, y, pw, ph); } catch (e) {}
+        doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.text('Photo ' + (i + 1), x, y + ph + 4);
+      });
+      y += ph + 14;
+      doc.setDrawColor(200); doc.line(M, y, W - M, y); y += 7;
+      doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(80);
+      var note = doc.splitTextToSize('This voucher confirms that your wall details were received. It is not an agreement or a guarantee of booking. Our team will verify your wall within 24 hours and contact you on the mobile number above. Please keep this Reference ID for all communication.', W - 2 * M);
+      doc.text(note, M, y);
+      return doc;
+    }
+    var dlBtn = document.getElementById('rfDownload');
+    if (dlBtn) dlBtn.addEventListener('click', function () {
+      if (!lastVoucher) return;
+      var old = dlBtn.textContent; dlBtn.disabled = true; dlBtn.textContent = 'Preparing PDF…';
+      loadJsPdf().then(function (JsPDF) {
+        buildVoucher(JsPDF, lastVoucher).save('AdsWallaDeewar-Voucher-' + lastVoucher.id + '.pdf');
+      }).catch(function (err) { alert(err && err.message ? err.message : 'Could not create PDF.'); })
+        .then(function () { dlBtn.disabled = false; dlBtn.textContent = old; });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      msg.textContent = '';
+      if (!getUser()) { close(); needLogin(); return; }   // login required before submitting
+      if (!form.checkValidity()) {
+        var bad = form.querySelector('input:invalid, textarea:invalid');
+        bad.scrollIntoView({ block: 'center' }); bad.focus({ preventScroll: true }); form.reportValidity();
+        return;
+      }
+      if (!SCRIPT_URL) { msg.textContent = 'Online registration is not connected yet. Please call 90659 19011.'; return; }
+      busy = true; btn.disabled = true; btn.textContent = 'Uploading… please wait';
+
+      Promise.all(pending).then(function () {
+        var data = {};
+        new FormData(form).forEach(function (v, k) { if (typeof v === 'string') data[k] = v.trim(); });
+        if ([0, 1, 2, 3].some(function (i) { return !photos[i]; })) throw new Error('Please add all 4 photos.');
+        refId = refId || 'AWD-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+        data.id = refId; data.photos = photos.slice(0, 4);
+        lastVoucher = JSON.parse(JSON.stringify(data));
+        // sent as plain text so Apps Script accepts it from your website
+        return fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) });
+      }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        document.getElementById('rfRef').textContent = r.id;
+        document.getElementById('rfMail').textContent = r.mailed === false
+          ? 'We could not email your voucher. Please download it below; our team will also contact you.'
+          : '📧 Confirmation email with your voucher PDF is being sent to ' + (lastVoucher ? lastVoucher.email : 'your email') + ' (check Spam too).';
+        form.reset(); photos = []; pending = []; refId = '';
+        form.querySelectorAll('.rf-photos img').forEach(function (im) { im.hidden = true; });
+        form.hidden = true; done.hidden = false;
+      }).catch(function (err) {
+        msg.textContent = 'Not submitted: ' + (err && err.message ? err.message : 'network problem') + ' Please try again or call 90659 19011.';
+      }).then(function () {
+        busy = false; btn.disabled = false; btn.textContent = 'Submit registration';
+      });
     });
   })();
   </script>
